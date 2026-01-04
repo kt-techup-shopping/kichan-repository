@@ -5,76 +5,79 @@ plugins {
     id 'org.jetbrains.kotlin.jvm'
 }
 
-group = 'com.kt'
-version = '0.0.1-SNAPSHOT'
-description = 'Demo project for Spring Boot'
-
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
-	}
+ext {
+    springAiVersion = "1.1.2"
 }
 
-configurations {
-	compileOnly {
-		extendsFrom annotationProcessor
-	}
+allprojects {
+    group = 'com.kt'
+    version = '0.0.1-SNAPSHOT'
+
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+
+    repositories {
+        mavenCentral()
+        maven { url 'https://repo.spring.io/milestone' }
+        maven { url 'https://repo.spring.io/snapshot' }
+        maven {
+            name = 'Central Portal Snapshots'
+            url = 'https://central.sonatype.com/repository/maven-snapshots/'
+        }
+    }
+
+    tasks.withType(JavaCompile) {
+        options.annotationProcessorPath = configurations.annotationProcessor
+    }
 }
 
-repositories {
-	mavenCentral()
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'org.springframework.boot'
+    apply plugin: 'org.jetbrains.kotlin.jvm'
+
+    dependencies {
+        implementation 'org.springframework.boot:spring-boot-starter-web'
+        implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+        implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
+        implementation 'org.springframework.boot:spring-boot-starter-actuator'
+        implementation platform("org.springframework.ai:spring-ai-bom:$springAiVersion")
+        implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+        implementation 'io.micrometer:micrometer-registry-prometheus'
+
+        implementation 'net.logstash.logback:logstash-logback-encoder:7.4'
+
+
+        implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
+
+        annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
+        annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+        annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+
+        implementation("io.netty:netty-resolver-dns-native-macos:4.1.117.Final:osx-aarch_64")
+        implementation("io.netty:netty-resolver-dns:4.1.117.Final")
+
+        compileOnly 'org.projectlombok:lombok'
+
+        runtimeOnly 'com.mysql:mysql-connector-j'
+
+        annotationProcessor 'org.projectlombok:lombok'
+
+        testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+        testImplementation 'org.springframework.security:spring-security-test'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+    }
 }
 
-dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-security'
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
-    implementation 'org.redisson:redisson-spring-boot-starter:3.32.0'
-
-    implementation 'com.slack.api:slack-api-client:1.43.1'
-
-    implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
-
-    implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
-
-    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
-    annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
-    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
-
-
-    compileOnly 'org.projectlombok:lombok'
-
-	runtimeOnly 'com.mysql:mysql-connector-j'
-	runtimeOnly 'com.h2database:h2'
-
-	annotationProcessor 'org.projectlombok:lombok'
-
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'org.springframework.security:spring-security-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:$springAiVersion"
+    }
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
-}
-
-tasks.named("bootJar") {
-    enabled = true
-    archiveFileName = "shopping.jar"
-}
-
-tasks.register("zip", Zip.class) {
-    dependsOn("bootJar")
-    group("build")
-    archiveFileName = "shopping.zip"
-
-    from("build/libs/shopping.jar") { into("") }
-    from(".ebextentions") { into(".ebextentions") }
-    from("procfiles/Procfile") { into("") }
 }

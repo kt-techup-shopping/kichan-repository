@@ -1,0 +1,10 @@
+spring:
+  ai:
+    model:
+      embedding: text-embedding-3-small
+    openai:
+      chat:
+        options:
+          temperature: 1
+          model: o4-mini
+      api-key: ${openai.key:1234}
